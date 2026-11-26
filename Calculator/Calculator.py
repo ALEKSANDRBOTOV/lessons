@@ -15,14 +15,17 @@ print ("Простой калькулятор ('выход' - завершить
 
 while True:
     print ("Введите первое число")
-    a=float(input())
+    a=input()
+    if a.strip().lower()=="выход":
+        break
     print ("Введите второе число")
-    b=float(input())
+    b=input()
     print ("Введите знак действия")
     op=input()
 
+
     try: # если ввели неправильно
-        result = calculate(float(first), float(second), op)
+        result = calculate(float(a), float(b), op)
         print(f"Результат: {result}")
     except ValueError:
         print("Ошибка: нужно вводить числа!")
