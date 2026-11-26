@@ -6,27 +6,42 @@ OPERATIONS = {
     "/": lambda a, b: a / b if b != 0 else "Ошибка: на ноль делить нельзя!"
 }
 
-def calculate(a,b, op):
-    """Проверяет корректность ввода символа и возвращает результат действия"""
+def calculate(a, b, op):
+    """Проверка команды и вычисление"""
     if op not in OPERATIONS:
         return "Ошибка! Неизвестная операция"
-    return OPERATIONS[op](a,b)
+    return OPERATIONS[op](a, b)
 
-print ("Простой калькулятор ('выход' - завершить)")
+def get_number(text, memory):
+    """Для работы с предыдущим результатом""" 
+    if text == "m":
+        if memory is None:
+            raise ValueError("Память пока пуста!")
+        return memory
+    return float(text)
+
+print("Калькулятор ('выход' — завершить, 'm' — число из памяти)")
+memory = None
 
 while True:
-    print ("Введите первое число")
-    a=input()
-    if a.strip().lower()=="выход":
+    print(f"\n[В памяти: {memory}]" if memory is not None else "\n[Память пуста]")
+
+    a = input("Первое число: ").strip().lower()
+    b = input("Второе число: ").strip().lower()
+    op = input("Действие (+, -, *, /): ").strip()
+
+    if a == "выход" or b=="выход":
         break
-    print ("Введите второе число")
-    b=input()
-    print ("Введите знак действия")
-    op=input()
 
-
-    try: # если ввели неправильно
-        result = calculate(float(a), float(b), op)
+    try:
+        num1 = get_number(a, memory)
+        num2 = get_number(b, memory)
+        result = calculate(num1, num2, op)
         print(f"Результат: {result}")
-    except ValueError:
-        print("Ошибка: нужно вводить числа!")
+
+        if isinstance(result, (int, float)):
+            memory = result
+
+    except ValueError as err:
+        # Выведет либо наше сообщение ("Память пока пуста!"), либо ошибку перевода в число
+        print(f"Ошибка: {err}")
