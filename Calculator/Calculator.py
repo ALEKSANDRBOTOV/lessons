@@ -7,6 +7,7 @@ OPERATIONS = {
 }
 
 def calculate(a,b, op):
+    """Проверяет корректность ввода символа и возвращает результат действия"""
     if op not in OPERATIONS:
         return "Ошибка! Неизвестная операция"
     return OPERATIONS[op](a,b)
