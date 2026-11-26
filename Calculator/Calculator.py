@@ -14,13 +14,13 @@ def calculate(a, b, op):
 
 def get_number(text, memory):
     """Для работы с предыдущим результатом""" 
-    if text == "m":
+    if text == "п":
         if memory is None:
             raise ValueError("Память пока пуста!")
         return memory
     return float(text)
 
-print("Калькулятор ('выход' — завершить, 'm' — число из памяти)")
+print("Калькулятор ('выход' — завершить, 'п' — число из памяти)")
 memory = None
 
 while True:
@@ -30,7 +30,7 @@ while True:
     b = input("Второе число: ").strip().lower()
     op = input("Действие (+, -, *, /): ").strip()
 
-    if a == "выход" or b=="выход":
+    if a == "выход" or b=="выход" or op.lower()=="выход":
         break
 
     try:
