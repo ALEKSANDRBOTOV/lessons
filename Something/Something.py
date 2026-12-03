@@ -494,4 +494,42 @@ def calculate(text):
         raise ValueError("деление на ноль")
 
     return OPERATIONS[op](a, b)
+
+
+
+def add_task(tasks, text):
+    text = text.strip()
+    if text == "":
+        return "Пустое дело добавить нельзя"
+    tasks.append(text)
+    return f"Добавлено: {text}"
+
+
+def list_lines(tasks):
+    if len(tasks) == 0:
+        return ["Список пуст"]
+    lines = []
+    number = 1
+    for task in tasks:
+        lines.append(f"{number}. {task}")
+        number += 1
+    return lines
+
+
+tasks = []
+while True:
+    print("Команда?")
+    command = input()
+    if command == "выход":
+        print("Пока!")
+        break
+    elif command == "добавить":
+        print("Что сделать?")
+        print(add_task(tasks,input()))
+    elif command == "список":
+        for line in list_lines(tasks):
+            print(line)
+    else:
+        print(f"Неизвестная команда: {command}")
+
     
