@@ -260,3 +260,238 @@ def to_pay(lines):
 
 # Пример использования:
 # to_pay([{"price": 450, "qty": 2}, {"price": 1200, "qty": 1}])  # 2400
+
+
+
+
+def parse_record(text):
+    # Разбери запись вида «бег 30» на название и минуты.
+    name, count=text.lower().split()
+    return [name, int(count)]
+
+
+def minutes_by_activity(texts):
+    # Сложи минуты по видам тренировок.
+    answer={}
+    for item in texts:
+        name, minutes = parse_record(item)
+        answer[name] = answer.get(name, 0) + minutes
+    return answer
+
+
+def report_lines(texts):
+    # Собери строки отчёта по видам тренировок.
+    total = minutes_by_activity(texts)
+    return [f"{name}: {total[name]} мин" for name in sorted(total)]
+    
+
+# Пример использования:
+# parse_record("бег 30")                  # ["бег", 30]
+# report_lines(["йога 45", "бег 30"])     # ["бег: 30 мин", "йога: 45 мин"]
+
+
+
+def overage(used,included,price):
+    """Возвращает дополнительную стоимость за потраченное сверх тарифа"""
+    dop=0
+    if used>included:
+        dop=(used-included)*price
+    return dop
+
+def monthly_bill(minutes,gigabytes,plan):
+    """Возвращает итоговую сумму за месяц"""
+    dop_fee_m=0
+    dop_fee_g=0
+    if plan["minutes"]<minutes:
+        dop_fee_m=overage(minutes,plan["minutes"],plan["minute_price"])
+    if plan["gb"]<gigabytes:
+        dop_fee_g=overage(gigabytes,plan["gb"],plan["gb_price"])
+    return plan["fee"]+dop_fee_m+dop_fee_g
+
+
+
+def late_count(deliveries, limit):
+    """Возвращает количесвто поездок превысивших лимит по времени"""
+    return sum(1 for d in deliveries if d["minutes"] > limit)
+
+def by_courier(deliveries):
+    """Возвращает словарь - курьер : поездок"""
+    counts = {}
+    for d in deliveries:
+        name = d["courier"]
+        counts[name] = counts.get(name, 0) + 1
+    return counts
+
+def busiest(deliveries):
+    """возвращает курьера с наибольшим количество поездок"""
+    counts = by_courier(deliveries)
+    if not counts:
+        return ""
+    return max(counts, key=counts.get)
+
+
+
+def line_total(price, quantity):
+    """Умножает цену на количество"""
+    return price * quantity
+
+
+def receipt_total(lines):
+    """Возвращает общую сумму"""
+    total = 0
+    for line in lines:
+        total += line_total(line["price"], line["qty"])
+    return total
+
+
+def receipt_text(lines):
+    """Возвращает Итого"""
+    return f"Итого: {receipt_total(lines)} руб."
+
+
+
+def present_days(marks):
+    """Счётчик посещений"""
+    count = 0
+    for index,_ in enumerate(marks, start=0):
+        w=marks[index]
+        if w == "был":
+            count += 1
+    return count
+
+
+def attendance_percent(marks):
+    """Средний бал"""
+    return (present_days(marks) * 100 // len(marks)) if len(marks)>0 else 0
+
+
+def student_report(journal, name):
+    """Наличие в жрнале и средний бал"""
+    if name not in journal:
+        return f"{name}: нет в журнале"
+    else:
+        marks = journal[name]
+    return f"{name}: {attendance_percent(marks)}%"
+
+
+
+def parse_price(text):
+    """ Возвращает цену дробным числом или None, если текст не цена"""
+    try:
+        price=float(text.replace(",","."))
+    except ValueError:
+        return None
+
+    if price<=0:
+        return None
+    return price
+
+
+
+def sum_valid(texts):
+    # Сложи целые числа из списка и посчитай пропущенные строки.
+    total=0
+    skipped=0
+    for i in texts:
+        try:
+            total+=int(i)
+        except ValueError:
+            skipped+=1
+    return {"total": total, "skipped": skipped}
+
+
+# Пример использования:
+# sum_valid(["100", "возврат", "250"])  # {"total": 350, "skipped": 1}
+
+
+
+def parse_order(text):
+    # Верни словарь заказа или подними ValueError с текстом из правил.
+    parts=text.split()
+    if len(parts)!=2:
+        raise ValueError("нужно два слова: товар и количество")
+
+    item,qty_str=parts
+    try:
+        qty=int(qty_str)
+    except:
+        raise ValueError ("количество должно быть целым числом")
+
+    if qty<1:
+        raise ValueError ("количество должно быть не меньше 1")
+
+    return {"item": item.lower(), "qty": qty}
+
+
+# Пример использования:
+# parse_order("кофе 2")  # {"item": "кофе", "qty": 2}
+# parse_order("кофе")    # ValueError: нужно два слова: товар и количество
+
+
+
+# Напиши функцию import_grades(lines).
+def import_grades(lines):
+    """Возвращает словарь с принятыми оценкаим и ошибками"""
+    grades = {}
+    errors = []
+
+    for ind, line in enumerate(lines, start=1):
+        parts = line.split(";")
+        if len(parts) != 2:
+            errors.append(f"строка {ind}: нужны фамилия и оценка")
+            continue
+
+        name = parts[0].strip()
+        grade_s = parts[1].strip()
+
+        if not name:
+            errors.append(f"строка {ind}: нужны фамилия и оценка")
+            continue
+
+        try:
+            grade = int(grade_s)
+        except ValueError:
+            errors.append(f"строка {ind}: оценка не число")
+            continue
+
+        if not (2 <= grade <= 5):
+            errors.append(f"строка {ind}: оценка вне диапазона")
+            continue
+
+        grades[name] = grade
+
+    return {"grades": grades, "errors": errors}
+
+
+
+# Напиши функцию calculate(text).
+OPERATIONS = {
+    "+": lambda a, b: a + b,
+    "-": lambda a, b: a - b,
+    "*": lambda a, b: a * b,
+    "/": lambda a, b: a / b,
+}
+
+
+def calculate(text):
+    """Калькулятор"""
+    parts = text.split()
+    if len(parts) != 3:
+        raise ValueError("нужно: число, знак, число")
+
+    a_str, op, b_str = parts
+
+    try:
+        a = int(a_str)
+        b = int(b_str)
+    except ValueError:
+        raise ValueError("не число")
+
+    if op not in OPERATIONS:
+        raise ValueError("неизвестный знак")
+
+    if op == "/" and b == 0:
+        raise ValueError("деление на ноль")
+
+    return OPERATIONS[op](a, b)
+    
